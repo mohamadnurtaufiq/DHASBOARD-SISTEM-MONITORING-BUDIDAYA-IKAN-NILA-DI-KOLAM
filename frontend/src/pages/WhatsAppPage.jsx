@@ -15,6 +15,8 @@ export default function WhatsAppPage({
   onToast
 }) {
   const [botBusy, setBotBusy] = useState(false);
+  const [refreshingLogs, setRefreshingLogs] = useState(false);
+  const [clearingLogs, setClearingLogs] = useState(false);
   const status = botStatus?.status || 'disconnected';
 
   // Fallback polling tiap 2 detik saat sedang menghubungkan / menunggu scan QR agar QR pasti langsung muncul
@@ -59,9 +61,35 @@ export default function WhatsAppPage({
     try {
       const res = await apiFetch('/api/notifications/bot/reset-incident', { method: 'POST' });
       onToast(res.message, 'ok');
-      onReload();
+      await onReload();
     } catch (err) {
       onToast(err.message, 'danger');
+    }
+  }
+
+  async function handleRefreshLogs() {
+    setRefreshingLogs(true);
+    try {
+      await onReload();
+      onToast('Log notifikasi WhatsApp berhasil disegarkan dari MySQL.', 'ok');
+    } catch (err) {
+      onToast(err.message, 'danger');
+    } finally {
+      setRefreshingLogs(false);
+    }
+  }
+
+  async function handleClearLogs() {
+    if (!window.confirm('Yakin ingin menghapus seluruh riwayat log notifikasi WhatsApp di database?')) return;
+    setClearingLogs(true);
+    try {
+      const res = await apiFetch('/api/notifications', { method: 'DELETE' });
+      await onReload();
+      onToast(res.message || 'Log notifikasi WA berhasil dibersihkan.', 'ok');
+    } catch (err) {
+      onToast(err.message, 'danger');
+    } finally {
+      setClearingLogs(false);
     }
   }
 
@@ -257,11 +285,18 @@ export default function WhatsAppPage({
         <div className="panel-head">
           <div>
             <h3>📜 Log Riwayat Notifikasi WhatsApp (MySQL `wa_notifications`)</h3>
-            <p>Riwayat semua pesan peringatan &amp; pemulihan yang dikirim ke nomor WA Admin</p>
+            <p>Riwayat semua pesan peringatan &amp; pemulihan yang dikirim ke nomor WA Admin ({notifications.length} log)</p>
           </div>
-          <button className="btn btn-secondary" onClick={onReload}>
-            ↻ Segarkan Log
-          </button>
+          <div className="panel-actions">
+            <button type="button" className="btn btn-secondary" disabled={refreshingLogs} onClick={handleRefreshLogs}>
+              {refreshingLogs ? '⏳ Menyegarkan...' : '↻ Segarkan Log'}
+            </button>
+            {notifications.length > 0 && (
+              <button type="button" className="btn btn-danger-outline" disabled={clearingLogs} onClick={handleClearLogs}>
+                {clearingLogs ? '⏳ Menghapus...' : '🗑️ Bersihkan Log'}
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="wa-log-list">

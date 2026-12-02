@@ -13,7 +13,7 @@ export async function apiFetch(path, options = {}) {
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  const resp = await fetch(path, { ...options, headers });
+  const resp = await fetch(path, { cache: 'no-store', ...options, headers });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) {
     const err = new Error(data.error || `Permintaan gagal (${resp.status})`);

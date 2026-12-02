@@ -21,6 +21,16 @@ router.get('/', requireAuth, requireAdmin, async (req, res) => {
   }
 });
 
+// DELETE /api/notifications (Admin only — bersihkan semua log notifikasi WA)
+router.delete('/', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    await getPool().query('DELETE FROM wa_notifications');
+    res.json({ ok: true, message: 'Semua log notifikasi WhatsApp berhasil dibersihkan.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // POST /api/notifications/test (Admin only)
 router.post('/test', requireAuth, requireAdmin, async (req, res) => {
   try {

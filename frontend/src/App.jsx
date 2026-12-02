@@ -23,6 +23,15 @@ function DashboardApp({ addToast }) {
   const { user, setUser, token, loading, logout } = useAuth();
   const [page, setPage] = useState('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem('aqua_sidebar_collapsed') === '1');
+
+  function toggleSidebarCollapse() {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem('aqua_sidebar_collapsed', next ? '1' : '0');
+      return next;
+    });
+  }
 
   const [latest, setLatest] = useState(null);
   const [stats, setStats] = useState(null);
@@ -175,6 +184,9 @@ function DashboardApp({ addToast }) {
         }}
         waCount={notifications.length}
         open={sidebarOpen}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebarCollapse}
+        onCloseMobile={() => setSidebarOpen(false)}
         onLogout={() => {
           logout();
           addToast('Anda telah keluar dari dashboard.', 'ok');
@@ -184,7 +196,18 @@ function DashboardApp({ addToast }) {
       <main className="main-area">
         <header className="topbar">
           <div className="topbar-left">
-            <button className="mobile-menu-btn" onClick={() => setSidebarOpen((o) => !o)} aria-label="Menu">
+            <button
+              className="sidebar-toggle-btn"
+              onClick={() => {
+                if (window.innerWidth <= 820) {
+                  setSidebarOpen((o) => !o);
+                } else {
+                  toggleSidebarCollapse();
+                }
+              }}
+              title={sidebarCollapsed ? 'Tampilkan sidebar penuh' : 'Perkecil sidebar'}
+              aria-label="Toggle Sidebar"
+            >
               ☰
             </button>
             <div>
@@ -226,7 +249,7 @@ function DashboardApp({ addToast }) {
           />
         )}
 
-        {page === 'history' && <HistoryPage history={history} onReload={loadAllData} />}
+        {page === 'history' && <HistoryPage history={history} onReload={loadAllData} onToast={addToast} />}
 
         {page === 'whatsapp' && isAdmin && (
           <WhatsAppPage

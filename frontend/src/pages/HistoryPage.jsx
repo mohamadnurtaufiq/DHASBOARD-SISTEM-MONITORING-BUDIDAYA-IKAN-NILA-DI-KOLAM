@@ -7,7 +7,19 @@ function formatStatusLabel(status) {
   return 'Optimal';
 }
 
-export default function HistoryPage({ history, onReload }) {
+export default function HistoryPage({ history, onReload, onToast }) {
+  const [loading, setLoading] = React.useState(false);
+
+  async function handleReload() {
+    setLoading(true);
+    try {
+      await onReload();
+      onToast?.('Riwayat data sensor berhasil dimuat ulang.', 'ok');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   function handleExportCsv() {
     window.open(`/api/sensors/export.csv?token=${encodeURIComponent(getStoredToken())}`, '_blank');
   }
@@ -20,8 +32,10 @@ export default function HistoryPage({ history, onReload }) {
           <p>Data tersimpan di MySQL phpMyAdmin — dapat diekspor ke CSV untuk lampiran Tugas Akhir</p>
         </div>
         <div className="panel-actions">
-          <button className="btn btn-secondary" onClick={onReload}>↻ Muat Ulang</button>
-          <button className="btn btn-primary" onClick={handleExportCsv}>⬇ Ekspor CSV</button>
+          <button type="button" className="btn btn-secondary" disabled={loading} onClick={handleReload}>
+            {loading ? '⏳ Memuat...' : '↻ Muat Ulang'}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={handleExportCsv}>⬇ Ekspor CSV</button>
         </div>
       </div>
 
