@@ -1,0 +1,11 @@
+{
+  "name": "aquamonitor-kolam-ikan-react-mysql",
+  "version": "2.0.0",
+  "description": "Dashboard Sistem Monitoring Budidaya Ikan di Kolam (React + Express + MySQL phpMyAdmin + ESP32)",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev:backend": "node --watch backend/server.js",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}
